@@ -1,0 +1,94 @@
+{
+  "poll_interval_seconds": 1800,
+  "max_items_per_cycle": 8,
+  "min_score": 4,
+  "require_proof": true,
+  "niches": [
+    {
+      "name": "AI & Teknoloji",
+      "angle": "AI Araclari / Otomasyon / Tech Case Study",
+      "keywords": [
+        "ai", "artificial intelligence", "llm", "agent", "openai", "claude",
+        "gemini", "sora", "runway", "elevenlabs", "automation", "yapay zeka"
+      ]
+    },
+    {
+      "name": "Finans & Ekonomi",
+      "angle": "Yuksek RPM Finans / Is Modeli / Para Analizi",
+      "keywords": [
+        "finance", "economy", "stock", "crypto", "bitcoin", "money",
+        "business", "startup", "side hustle", "passive income", "wealth"
+      ]
+    },
+    {
+      "name": "Tarih, Bilim & Gizem",
+      "angle": "Faceless Mini Belgesel / Hikaye Anlatimi",
+      "keywords": [
+        "history", "mystery", "documentary", "space", "nasa", "science",
+        "ancient", "storytelling", "lore", "crime", "true crime"
+      ]
+    },
+    {
+      "name": "Psikoloji & Kisilik",
+      "angle": "Sesli Anlatim / Animasyonlu Explainer",
+      "keywords": [
+        "psychology", "stoic", "mindset", "self improvement", "dopamine",
+        "productivity", "habit", "motivation"
+      ]
+    },
+    {
+      "name": "YT Otomasyon & Faceless Strateji",
+      "angle": "Kanitlanmis Faceless Kanal & Nis Modeli",
+      "keywords": [
+        "faceless", "youtube automation", "youtube niche", "niche",
+        "shorts", "long form", "ctr", "retention", "rpm", "cpm", "monetize", "monetized"
+      ]
+    }
+  ],
+  "keywords_exclude": [
+    "forbes",
+    "startup stash",
+    "datadriveninvestor",
+    "metricool",
+    "blog",
+    "hiring",
+    "job",
+    "onlyfans",
+    "nsfw"
+  ],
+  "sources": {
+    "google_trends": [
+      { "name": "Google Trends US", "geo": "US", "enabled": false },
+      { "name": "Google Trends TR", "geo": "TR", "enabled": false }
+    ],
+    "reddit": [],
+    "hacker_news": {
+      "enabled": false,
+      "limit": 25,
+      "min_score": 80
+    },
+    "x_trends": [],
+    "rss_feeds": [
+      {
+        "name": "X - Faceless & YT Automation (Kanitli)",
+        "url": "https://news.google.com/rss/search?q=(site:x.com+OR+site:twitter.com)+(faceless+OR+%22youtube+automation%22)+(views+OR+subscribers+OR+rpm+OR+revenue+OR+monetized+OR+month)&hl=en-US&gl=US&ceid=US:en",
+        "enabled": true
+      },
+      {
+        "name": "X - YT Nis & Viral Kanallar (Kanitli)",
+        "url": "https://news.google.com/rss/search?q=(site:x.com+OR+site:twitter.com)+(%22youtube+niche%22+OR+(niche+youtube))+(views+OR+subs+OR+rpm+OR+ctr+OR+revenue+OR+viral)&hl=en-US&gl=US&ceid=US:en",
+        "enabled": true
+      },
+      {
+        "name": "X - YT Gelir & Case Study",
+        "url": "https://news.google.com/rss/search?q=(site:x.com+OR+site:twitter.com)+(youtube+channel)+(rpm+OR+monetized+OR+%22k/mo%22+OR+%22views+in%22)+(faceless+OR+shorts+OR+automation)&hl=en-US&gl=US&ceid=US:en",
+        "enabled": true
+      },
+      {
+        "name": "X - TR YouTube Otomasyon",
+        "url": "https://news.google.com/rss/search?q=(site:x.com+OR+site:twitter.com)+(youtube+otomasyon+OR+faceless+OR+%22youtube+gelir%22+OR+%22izlenme%22)&hl=tr&gl=TR&ceid=TR:tr",
+        "enabled": true
+      }
+    ]
+  }
+}

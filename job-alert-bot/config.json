@@ -1,0 +1,128 @@
+{
+  "poll_interval_seconds": 300,
+  "max_age_days": 7,
+  "keywords_include": [
+    "audio",
+    "sound",
+    "game audio",
+    "sound design",
+    "sound designer",
+    "technical sound designer",
+    "ai audio",
+    "composer",
+    "music production",
+    "music producer",
+    "audio engineer",
+    "audio programmer",
+    "foley artist",
+    "foley sound",
+    "wwise",
+    "fmod",
+    "sfx",
+    "mixing",
+    "mix",
+    "ses tasarim",
+    "ses muhendisi",
+    "ses teknisyeni",
+    "ses editoru",
+    "muzik produksiyon"
+  ],
+  "keywords_location_or_type": [
+    "remote",
+    "uzaktan",
+    "worldwide",
+    "anywhere",
+    "global",
+    "europe",
+    "eu",
+    "emea",
+    "turkey",
+    "turkiye",
+    "istanbul",
+    "germany",
+    "almanya",
+    "poland",
+    "polonya",
+    "italy",
+    "italya",
+    "internship",
+    "intern",
+    "staj",
+    "full-time",
+    "full time",
+    "tam zamanli"
+  ],
+  "require_location_match": false,
+  "keywords_exclude": [],
+  "sources": {
+    "remoteok": true,
+    "remotive": true,
+    "himalayas": true,
+    "jobicy": true,
+    "rss_feeds": [
+      {
+        "name": "WeWorkRemotely",
+        "url": "https://weworkremotely.com/remote-jobs.rss"
+      },
+      {
+        "name": "Google News - LinkedIn Audio/Sound",
+        "url": "https://news.google.com/rss/search?q=(site:linkedin.com/jobs+OR+(site:linkedin.com/posts+(hiring+OR+job+OR+intern)))+(%22sound+designer%22+OR+%22game+audio%22+OR+%22audio+engineer%22+OR+%22music+production%22)&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        "name": "Google News - Global Audio/Music Internships",
+        "url": "https://news.google.com/rss/search?q=site:linkedin.com+(intern+OR+internship)+(audio+OR+%22sound+design%22+OR+%22game+audio%22+OR+%22music+production%22)&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        "name": "Google News - TR Staj ve Is (Audio/Muzik)",
+        "url": "https://news.google.com/rss/search?q=(staj+OR+ilan)+(ses+OR+muzik+OR+audio+OR+%22sound+design%22)+(site:linkedin.com+OR+site:kariyer.net+OR+site:youthall.com)&hl=tr&gl=TR&ceid=TR:tr"
+      }
+    ],
+    "gmail_imap": {
+      "enabled": true,
+      "days_back": 3,
+      "sender_filters": [
+        "linkedin.com",
+        "indeed.com",
+        "kariyer.net",
+        "googlealerts-noreply@google.com"
+      ]
+    },
+    "html_pages": [
+      {
+        "name": "WorkWithIndies",
+        "url": "https://www.workwithindies.com/",
+        "enabled": true
+      },
+      {
+        "name": "RemoteGameJobs",
+        "url": "https://remotegamejobs.com/",
+        "enabled": true
+      },
+      {
+        "name": "Soundlister",
+        "url": "https://soundlister.com/",
+        "enabled": true
+      },
+      {
+        "name": "InGameJob",
+        "url": "https://ingamejob.com/en/jobs",
+        "enabled": true
+      },
+      {
+        "name": "GamesJobsDirect",
+        "url": "https://www.gamesjobsdirect.com/",
+        "enabled": true
+      },
+      {
+        "name": "Hitmarker",
+        "url": "https://hitmarker.net/jobs",
+        "enabled": true
+      },
+      {
+        "name": "GameJobs.co",
+        "url": "https://gamejobs.co/",
+        "enabled": true
+      }
+    ]
+  }
+}

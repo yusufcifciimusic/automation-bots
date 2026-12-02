@@ -1,0 +1,64 @@
+import html
+import re
+import requests
+from analyzer import AnalyzedTopic
+
+
+def send_telegram_message(token: str, chat_id: str, text: str) -> bool:
+    """Send an HTML-formatted message via Telegram Bot API."""
+    url = f"https://api.telegram.org/bot{token}/sendMessage"
+    payload = {
+        "chat_id": chat_id,
+        "text": text,
+        "parse_mode": "HTML",
+        "disable_web_page_preview": True,
+    }
+    try:
+        resp = requests.post(url, json=payload, timeout=15)
+        if not resp.ok:
+            print(f"[Telegram] API hatasi ({resp.status_code}): {resp.text}")
+            return False
+        return True
+    except Exception as exc:
+        print(f"[Telegram] Baglanti hatasi: {exc}")
+        return False
+
+
+def format_topic_message(topic: AnalyzedTopic, rank: int = 1) -> str:
+    """Format a ranked, proof-backed X YouTube niche post for Telegram."""
+    item = topic.item
+    clean_title = re.sub(r"\s*-\s*X\s*$", "", item.title).strip()
+    title = html.escape(clean_title)
+    niche = html.escape(topic.niche_name)
+    angle = html.escape(topic.video_angle)
+    lang_reach = html.escape(topic.language_reach)
+    proof = html.escape(", ".join(topic.proof_metrics[:5]))
+    url = html.escape(item.url)
+
+    return (
+        f"🏆 <b>#{rank} | Kanıtlı YT Niş & Otomasyon</b> (Skor: {topic.score})\n"
+        f"🎯 <b>Niş:</b> {niche} ({angle})\n"
+        f"🌍 <b>Dil & Hitap Gücü:</b> {lang_reach}\n"
+        f"📈 <b>Kanıtlanan Başarı:</b> <code>{proof}</code>\n"
+        f"📝 <b>X Gönderisi:</b> {title}\n"
+        f"🔗 <a href=\"{url}\">X Gönderisine Git</a>"
+    )
+
+
+def fetch_latest_chat_id(token: str) -> str | None:
+    """Fetch the most recent chat_id from getUpdates to help initial setup."""
+    url = f"https://api.telegram.org/bot{token}/getUpdates"
+    try:
+        resp = requests.get(url, timeout=15)
+        resp.raise_for_status()
+        results = resp.json().get("result", [])
+        if not results:
+            return None
+        last = results[-1]
+        msg = last.get("message") or last.get("channel_post") or {}
+        chat = msg.get("chat") or {}
+        chat_id = chat.get("id")
+        return str(chat_id) if chat_id is not None else None
+    except Exception as exc:
+        print(f"[Telegram] getUpdates hatasi: {exc}")
+        return None
