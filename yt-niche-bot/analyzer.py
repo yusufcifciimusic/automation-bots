@@ -73,8 +73,9 @@ def detect_language_and_reach(text: str, source: str) -> str:
 
 
 def analyze_topic(item: TopicItem, config: dict) -> AnalyzedTopic | None:
-    """Filter, extract proven metrics, and score an X YouTube niche post."""
-    if _is_profile_or_empty(item.title):
+    """Filter, extract proven metrics, and score an X or YouTube Outlier niche post."""
+    is_yt_outlier = item.source.startswith("YouTube Outlier")
+    if not is_yt_outlier and _is_profile_or_empty(item.title):
         return None
 
     combined = f"{item.title} {item.summary}"
@@ -84,12 +85,13 @@ def analyze_topic(item: TopicItem, config: dict) -> AnalyzedTopic | None:
         if _contains_term(text_norm, bad):
             return None
 
-    # Must be related to YouTube / faceless / niche / shorts / RPM
-    yt_core = {"youtube", "faceless", "niche", "shorts", "rpm", "cpm", "ctr", "subscribers", "monetized", "izlenme", "otomasyon"}
-    if not any(_contains_term(text_norm, term) for term in yt_core):
-        return None
+    if not is_yt_outlier:
+        # Must be related to YouTube / faceless / niche / shorts / RPM
+        yt_core = {"youtube", "faceless", "niche", "shorts", "rpm", "cpm", "ctr", "subscribers", "monetized", "izlenme", "otomasyon"}
+        if not any(_contains_term(text_norm, term) for term in yt_core):
+            return None
 
-    proof_metrics = extract_proof_metrics(combined)
+    proof_metrics = [item.metric] if is_yt_outlier and item.metric else extract_proof_metrics(combined)
     if config.get("require_proof", True) and not proof_metrics:
         return None
 

@@ -68,6 +68,13 @@
       "min_score": 80
     },
     "x_trends": [],
+    "youtube_outliers": [
+      { "name": "History & Mystery", "query": "history mystery documentary", "min_views": 20000, "max_subs": 50000, "enabled": true },
+      { "name": "AI & Tech Explained", "query": "ai documentary explained", "min_views": 20000, "max_subs": 50000, "enabled": true },
+      { "name": "Finance Case Study", "query": "why it failed business documentary", "min_views": 20000, "max_subs": 50000, "enabled": true },
+      { "name": "Space & Science", "query": "space mystery documentary", "min_views": 20000, "max_subs": 50000, "enabled": true },
+      { "name": "Psychology & Mindset", "query": "dark psychology documentary", "min_views": 20000, "max_subs": 50000, "enabled": true }
+    ],
     "rss_feeds": [
       {
         "name": "X - Faceless & YT Automation (Kanitli)",

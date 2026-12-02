@@ -1,5 +1,7 @@
 from dataclasses import dataclass
 import hashlib
+import json
+import re
 from bs4 import BeautifulSoup
 import feedparser
 import requests
@@ -208,6 +210,120 @@ def fetch_x_trends(region_slug: str, name: str) -> list[TopicItem]:
     return items
 
 
+def _parse_yt_count(text: str) -> int:
+    """Parse YouTube counts like '1.2M views', '45K subscribers', '12,340 views'."""
+    if not text:
+        return 0
+    cleaned = text.lower().replace(",", "").strip()
+    m = re.search(r"(\d+(?:\.\d+)?)\s*([kmb])?", cleaned)
+    if not m:
+        return 0
+    val = float(m.group(1))
+    mult = {"k": 1_000, "m": 1_000_000, "b": 1_000_000_000}.get(m.group(2) or "", 1)
+    return int(val * mult)
+
+
+def _fetch_channel_subs(channel_id: str) -> tuple[int, str]:
+    """Fetch subscriber count for a YouTube channel without API key."""
+    if not channel_id:
+        return 0, ""
+    url = f"https://www.youtube.com/channel/{channel_id}"
+    try:
+        resp = requests.get(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Accept-Language": "en-US,en;q=0.9",
+            },
+            timeout=10,
+        )
+        m = re.search(r'"subscriberCountText":\{"simpleText":"([^"]+)"\}', resp.text)
+        if m:
+            sub_text = m.group(1)
+            return _parse_yt_count(sub_text), sub_text
+    except Exception:
+        pass
+    return 0, ""
+
+
+def fetch_youtube_outliers(
+    query: str,
+    name: str,
+    min_views: int = 25000,
+    max_subs: int = 50000,
+) -> list[TopicItem]:
+    """Find YouTube outlier videos: high views on small/new channels without API key."""
+    # sp=EgIIAw%3D%3D filters to 'This week'
+    url = f"https://www.youtube.com/results?search_query={requests.utils.quote(query)}&sp=EgIIAw%253D%253D"
+    items: list[TopicItem] = []
+    try:
+        resp = requests.get(
+            url,
+            headers={
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
+                "Accept-Language": "en-US,en;q=0.9",
+            },
+            timeout=TIMEOUT,
+        )
+        resp.raise_for_status()
+        m = re.search(r"var ytInitialData = (\{.*?\});", resp.text)
+        if not m:
+            return items
+        data = json.loads(m.group(1))
+        sections = (
+            data.get("contents", {})
+            .get("twoColumnSearchResultsRenderer", {})
+            .get("primaryContents", {})
+            .get("sectionListRenderer", {})
+            .get("contents", [])
+        )
+        checked = 0
+        for sec in sections:
+            for item in sec.get("itemSectionRenderer", {}).get("contents", []):
+                vr = item.get("videoRenderer")
+                if not vr or checked >= 10:
+                    continue
+                vid = vr.get("videoId", "")
+                title_runs = vr.get("title", {}).get("runs", [])
+                title = title_runs[0].get("text", "").strip() if title_runs else ""
+                view_text = vr.get("viewCountText", {}).get("simpleText", "")
+                views = _parse_yt_count(view_text)
+                if not vid or not title or views < min_views:
+                    continue
+
+                owner_runs = vr.get("ownerText", {}).get("runs", [])
+                channel_name = owner_runs[0].get("text", "") if owner_runs else ""
+                channel_id = (
+                    owner_runs[0].get("navigationEndpoint", {})
+                    .get("browseEndpoint", {})
+                    .get("browseId", "")
+                    if owner_runs
+                    else ""
+                )
+                checked += 1
+                subs, sub_text = _fetch_channel_subs(channel_id)
+                if subs > max_subs and views < subs * 2:
+                    continue
+
+                ratio = round(views / max(subs, 1), 1) if subs else 0
+                ratio_str = f"{ratio}x Outlier" if ratio else "Viral"
+                metric = f"{view_text} | {sub_text or 'Yeni/Gizli Abone'} | {ratio_str}"
+                items.append(
+                    TopicItem(
+                        id=_make_id("YouTube Outlier", vid, title),
+                        source=f"YouTube Outlier ({name})",
+                        title=f"{title} — [{channel_name}]",
+                        url=f"https://www.youtube.com/watch?v={vid}",
+                        summary=f"{view_text}, {sub_text}, {ratio_str}",
+                        metric=metric,
+                        raw_score=4 if ratio >= 5 else 2,
+                    )
+                )
+    except Exception as exc:
+        print(f"[Kaynak Hatasi] YouTube Outlier ({name}): {exc}")
+    return items
+
+
 def collect_all_topics(config: dict) -> list[TopicItem]:
     """Collect topics from all enabled sources in config.json."""
     sources_cfg = config.get("sources", {})
@@ -245,5 +361,16 @@ def collect_all_topics(config: dict) -> list[TopicItem]:
     for xt in sources_cfg.get("x_trends", []):
         if xt.get("enabled", True):
             all_items.extend(fetch_x_trends(xt["region"], xt["name"]))
+
+    for yt in sources_cfg.get("youtube_outliers", []):
+        if yt.get("enabled", True):
+            all_items.extend(
+                fetch_youtube_outliers(
+                    query=yt["query"],
+                    name=yt["name"],
+                    min_views=int(yt.get("min_views", 25000)),
+                    max_subs=int(yt.get("max_subs", 50000)),
+                )
+            )
 
     return all_items
