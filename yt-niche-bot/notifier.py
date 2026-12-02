@@ -35,13 +35,17 @@ def format_topic_message(topic: AnalyzedTopic, rank: int = 1) -> str:
     proof = html.escape(", ".join(topic.proof_metrics[:5]))
     url = html.escape(item.url)
 
+    is_yt = item.source.startswith("YouTube Outlier")
+    content_label = "📺 <b>YouTube Videosu:</b>" if is_yt else "📝 <b>X Gönderisi:</b>"
+    link_label = "YouTube Videosuna Git" if is_yt else "X Gönderisine Git"
+
     return (
         f"🏆 <b>#{rank} | Kanıtlı YT Niş & Otomasyon</b> (Skor: {topic.score})\n"
         f"🎯 <b>Niş:</b> {niche} ({angle})\n"
         f"🌍 <b>Dil & Hitap Gücü:</b> {lang_reach}\n"
         f"📈 <b>Kanıtlanan Başarı:</b> <code>{proof}</code>\n"
-        f"📝 <b>X Gönderisi:</b> {title}\n"
-        f"🔗 <a href=\"{url}\">X Gönderisine Git</a>"
+        f"{content_label} {title}\n"
+        f"🔗 <a href=\"{url}\">{link_label}</a>"
     )
 
 
