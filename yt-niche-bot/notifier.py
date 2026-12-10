@@ -1,5 +1,6 @@
 import html
 import re
+import time
 import requests
 from analyzer import AnalyzedTopic
 
@@ -15,6 +16,10 @@ def send_telegram_message(token: str, chat_id: str, text: str) -> bool:
     }
     try:
         resp = requests.post(url, json=payload, timeout=15)
+        if resp.status_code == 429:
+            retry_after = int(resp.json().get("parameters", {}).get("retry_after", 5))
+            time.sleep(retry_after + 1)
+            resp = requests.post(url, json=payload, timeout=15)
         if not resp.ok:
             print(f"[Telegram] API hatasi ({resp.status_code}): {resp.text}")
             return False

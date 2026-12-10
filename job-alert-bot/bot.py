@@ -6,6 +6,7 @@ import json
 import logging
 from logging.handlers import RotatingFileHandler
 import os
+import sys
 import time
 from pathlib import Path
 from dotenv import load_dotenv
@@ -36,12 +37,13 @@ def load_config() -> dict:
         return json.load(f)
 
 
-def run_cycle(config: dict, token: str, chat_id: str, dry_run: bool = False) -> int:
-    """Run one fetch-filter-notify cycle and return number of new alerts."""
+def run_cycle(config: dict, token: str, chat_id: str, dry_run: bool = False) -> tuple[int, int]:
+    """Run one fetch-filter-notify cycle and return (sent_count, failed_count)."""
     jobs = collect_all_jobs(config)
     max_age_days = int(config.get("max_age_days", 7))
     cutoff = datetime.now(timezone.utc) - timedelta(days=max_age_days)
     sent_count = 0
+    failed_count = 0
 
     for job in jobs:
         if db.is_seen(job.id):
@@ -64,11 +66,13 @@ def run_cycle(config: dict, token: str, chat_id: str, dry_run: bool = False) -> 
                 db.mark_seen(job.id, job.source, job.title, job.url)
                 sent_count += 1
                 time.sleep(0.5)
+            else:
+                failed_count += 1
 
     logger.info(
-        f"[Ozet] Taranan: {len(jobs)} | Yeni eslesen: {sent_count} | Toplam kayit: {db.count_seen()}"
+        f"[Ozet] Taranan: {len(jobs)} | Yeni eslesen: {sent_count} | Hatali: {failed_count} | Toplam kayit: {db.count_seen()}"
     )
-    return sent_count
+    return sent_count, failed_count
 
 
 def _parse_dt(raw: str) -> datetime | None:
@@ -86,8 +90,8 @@ def _parse_dt(raw: str) -> datetime | None:
         return None
 
 
-def send_weekly_summary(config: dict, token: str, chat_id: str, days: int = 21) -> None:
-    """Send unseen jobs from the last N days plus a weekly grouped summary."""
+def send_weekly_summary(config: dict, token: str, chat_id: str, days: int = 21) -> int:
+    """Send unseen jobs from the last N days plus a weekly grouped summary. Returns failed message count."""
     jobs = collect_all_jobs(config)
     now = datetime.now(timezone.utc)
     cutoff = now - timedelta(days=days)
@@ -97,6 +101,7 @@ def send_weekly_summary(config: dict, token: str, chat_id: str, days: int = 21) 
         "15-21 Gun Once (3. Hafta)": [],
     }
     sent_individual = 0
+    failed_count = 0
 
     for job in jobs:
         ok, tags = matches_config(job, config)
@@ -120,6 +125,8 @@ def send_weekly_summary(config: dict, token: str, chat_id: str, days: int = 21) 
                 db.mark_seen(job.id, job.source, job.title, job.url)
                 sent_individual += 1
                 time.sleep(0.5)
+            else:
+                failed_count += 1
 
     lines = [f"📊 <b>Son {days} Gunluk Haftalik Ozet</b>"]
     total = 0
@@ -147,16 +154,19 @@ def send_weekly_summary(config: dict, token: str, chat_id: str, days: int = 21) 
     for line in lines:
         if len(chunk) + len(line) + 1 > 3800:
             if chunk:
-                send_telegram_message(token, chat_id, chunk)
+                if not send_telegram_message(token, chat_id, chunk):
+                    failed_count += 1
                 time.sleep(0.5)
             chunk = line
         else:
             chunk = f"{chunk}\n{line}" if chunk else line
     if chunk:
-        send_telegram_message(token, chat_id, chunk)
+        if not send_telegram_message(token, chat_id, chunk):
+            failed_count += 1
         time.sleep(0.5)
 
-    print(f"[Haftalik Ozet] Taranan: {len(jobs)} | 3 haftalik eslesen: {total} | Yeni gonderilen: {sent_individual}")
+    print(f"[Haftalik Ozet] Taranan: {len(jobs)} | 3 haftalik eslesen: {total} | Yeni gonderilen: {sent_individual} | Hatali: {failed_count}")
+    return failed_count
 
 
 def main() -> None:
@@ -183,25 +193,31 @@ def main() -> None:
     if args.test_telegram:
         if not token or not chat_id:
             print(".env icinde TELEGRAM_BOT_TOKEN ve TELEGRAM_CHAT_ID gerekli.")
-            return
+            sys.exit(1)
         ok = send_telegram_message(token, chat_id, "✅ <b>Job Alert Bot</b> baglantisi basarili!")
         print("Test mesaji gonderildi." if ok else "Test mesaji gonderilemedi.")
+        if not ok:
+            sys.exit(1)
         return
 
     if not args.dry_run and (not token or not chat_id or token.startswith("BURAYA")):
         print("Hata: .env dosyasini olusturup TELEGRAM_BOT_TOKEN ve TELEGRAM_CHAT_ID girin (veya --dry-run kullanin).")
-        return
+        sys.exit(1)
 
     db.init_db()
     config = load_config()
     interval = int(config.get("poll_interval_seconds", 300))
 
     if args.weekly_summary:
-        send_weekly_summary(config, token, chat_id, days=21)
+        failed = send_weekly_summary(config, token, chat_id, days=21)
+        if failed > 0:
+            sys.exit(1)
         return
 
     if args.once or args.dry_run:
-        run_cycle(config, token, chat_id, dry_run=args.dry_run)
+        _, failed = run_cycle(config, token, chat_id, dry_run=args.dry_run)
+        if failed > 0:
+            sys.exit(1)
         return
 
     print(f"Bot basladi. Kontrol araligi: {interval} saniye.")

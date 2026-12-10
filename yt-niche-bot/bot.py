@@ -4,6 +4,7 @@ import logging
 from logging.handlers import RotatingFileHandler
 import os
 from pathlib import Path
+import sys
 import time
 from dotenv import load_dotenv
 
@@ -33,7 +34,7 @@ def load_config() -> dict:
         return json.load(f)
 
 
-def run_cycle(config: dict, token: str, chat_id: str, dry_run: bool = False) -> int:
+def run_cycle(config: dict, token: str, chat_id: str, dry_run: bool = False) -> tuple[int, int]:
     """Collect, score, and send top unseen YouTube niche/trend topics."""
     raw_items = collect_all_topics(config)
     candidates: list[AnalyzedTopic] = []
@@ -50,6 +51,7 @@ def run_cycle(config: dict, token: str, chat_id: str, dry_run: bool = False) -> 
     selected = candidates[:max_items]
 
     sent_count = 0
+    failed_count = 0
     for rank, topic in enumerate(selected, start=1):
         item = topic.item
         if dry_run:
@@ -64,11 +66,13 @@ def run_cycle(config: dict, token: str, chat_id: str, dry_run: bool = False) -> 
                 db.mark_seen(item.id, item.source, topic.niche_name, item.title, item.url)
                 sent_count += 1
                 time.sleep(0.5)
+            else:
+                failed_count += 1
 
     logger.info(
-        f"[Ozet] Taranan: {len(raw_items)} | Uygun: {len(candidates)} | Gonderilen: {sent_count} | Toplam kayit: {db.count_seen()}"
+        f"[Ozet] Taranan: {len(raw_items)} | Uygun: {len(candidates)} | Gonderilen: {sent_count} | Hatali: {failed_count} | Toplam kayit: {db.count_seen()}"
     )
-    return sent_count
+    return sent_count, failed_count
 
 
 def main() -> None:
@@ -94,21 +98,25 @@ def main() -> None:
     if args.test_telegram:
         if not token or not chat_id:
             print(".env icinde TELEGRAM_BOT_TOKEN ve TELEGRAM_CHAT_ID gerekli.")
-            return
+            sys.exit(1)
         ok = send_telegram_message(token, chat_id, "✅ <b>YT Nis Botu</b> baglantisi basarili!")
         print("Test mesaji gonderildi." if ok else "Test mesaji gonderilemedi.")
+        if not ok:
+            sys.exit(1)
         return
 
     if not args.dry_run and (not token or not chat_id or token.startswith("BURAYA")):
         print("Hata: .env dosyasini olusturup TELEGRAM_BOT_TOKEN ve TELEGRAM_CHAT_ID girin (veya --dry-run kullanin).")
-        return
+        sys.exit(1)
 
     db.init_db()
     config = load_config()
     interval = int(config.get("poll_interval_seconds", 1800))
 
     if args.once or args.dry_run:
-        run_cycle(config, token, chat_id, dry_run=args.dry_run)
+        _, failed = run_cycle(config, token, chat_id, dry_run=args.dry_run)
+        if failed > 0:
+            sys.exit(1)
         return
 
     print(f"YT Nis Botu basladi. Kontrol araligi: {interval} saniye.")
