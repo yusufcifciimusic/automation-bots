@@ -1,4 +1,5 @@
 import argparse
+import html
 import json
 import logging
 from logging.handlers import RotatingFileHandler
@@ -103,10 +104,54 @@ def run_cycle(
     return sent_count, failed_count
 
 
+def send_weekly_summary(token: str, chat_id: str, days: int = 7) -> int:
+    """Send a weekly summary of hot deals recorded in the last N days."""
+    with db._connect() as conn:
+        rows = conn.execute(
+            """
+            SELECT category, source, title, url, created_at
+            FROM seen_deals
+            WHERE created_at >= datetime('now', ?)
+            ORDER BY created_at DESC
+            LIMIT 40
+            """,
+            (f"-{days} days",),
+        ).fetchall()
+
+    if not rows:
+        return 0 if send_telegram_message(token, chat_id, "📊 <b>Haftalık Fırsat Özeti</b>\nSon 7 günde yeni fırsat bulunamadı.") else 1
+
+    lines = [f"📊 <b>Son {days} Günlük Haftalık Fırsat Özeti ({len(rows)} fırsat)</b>\n"]
+    for cat, source, title, url, created_at in rows:
+        date_str = (created_at or "")[:10]
+        lines.append(
+            f"• <b>{html.escape(cat or 'Fırsat')}</b> ({date_str})\n"
+            f"  {html.escape((title or '')[:90])} — <i>{html.escape(source or '')}</i>\n"
+            f"  🔗 <a href=\"{html.escape(url or '')}\">Fırsata Git</a>"
+        )
+
+    failed = 0
+    chunk = ""
+    for line in lines:
+        if len(chunk) + len(line) + 1 > 3800:
+            if chunk:
+                if not send_telegram_message(token, chat_id, chunk):
+                    failed += 1
+                time.sleep(0.5)
+            chunk = line
+        else:
+            chunk = f"{chunk}\n{line}" if chunk else line
+    if chunk:
+        if not send_telegram_message(token, chat_id, chunk):
+            failed += 1
+    return failed
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="Turkiye Sicak Firsat & Indirim Telegram Botu")
     parser.add_argument("--once", action="store_true", help="Tek sefer calistir ve cik")
     parser.add_argument("--dry-run", action="store_true", help="Telegram'a atmadan terminalde goster")
+    parser.add_argument("--weekly-summary", action="store_true", help="Son 7 gunluk haftalik ozeti gonder")
     parser.add_argument("--seed", action="store_true", help="Ilk kurulumda en iyi 3 firsati atip eski birikimi kaydet")
     parser.add_argument("--get-chat-id", action="store_true", help="Botun eklendigi son grup/kanal ID'lerini goster")
     parser.add_argument("--test-telegram", action="store_true", help="Telegram'a test mesaji gonder")
@@ -149,6 +194,11 @@ def main() -> None:
     db.init_db()
     config = load_config()
     interval = int(config.get("poll_interval_seconds", 300))
+
+    if args.weekly_summary:
+        if send_weekly_summary(token, chat_id, days=7) > 0:
+            sys.exit(1)
+        return
 
     if args.once or args.dry_run or args.seed:
         _, failed = run_cycle(

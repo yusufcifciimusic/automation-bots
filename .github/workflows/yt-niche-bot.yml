@@ -3,6 +3,7 @@ name: YT Niche Bot
 on:
   schedule:
     - cron: "*/30 * * * *"
+    - cron: "0 18 * * 0"
   workflow_dispatch:
 
 permissions:
@@ -33,7 +34,12 @@ jobs:
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.YT_TELEGRAM_CHAT_ID }}
-        run: python bot.py --once
+        run: |
+          if [ "${{ github.event.schedule }}" = "0 18 * * 0" ]; then
+            python bot.py --weekly-summary
+          else
+            python bot.py --once
+          fi
 
       - name: Save seen_topics.db
         if: always()
