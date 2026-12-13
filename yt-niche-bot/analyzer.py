@@ -7,7 +7,8 @@ PROOF_PATTERNS = [
     # Money / Revenue: $10k, $100k/year, $5,000/mo, $12 RPM
     r"\$\s?\d+(?:[.,]\d+)?\s?[kmbKMB]?(?:\s?/\s?(?:mo|month|yr|year|day|wk|week))?",
     # Views / Subscribers / Watch hours: 1.5M views, 50k subscribers, 100K subs
-    r"\b\d+(?:[.,]\d+)?\s?[kmbKMB]\+?\s*(?:views?|subs?|subscribers?|followers?|watch\s*hours?|impressions?)\b",
+    # Allows up to 2 words in between, e.g. "500K TikTok followers", "2M YouTube subscribers"
+    r"\b\d+(?:[.,]\d+)?\s?[kmbKMB]\+?\s*(?:[A-Za-z]+\s+){0,2}(?:views?|subs?|subscribers?|followers?|watch\s*hours?|impressions?)\b",
     r"\b\d{1,3}(?:,\d{3})+\s*(?:views?|subs?|subscribers?)\b",
     # RPM / CPM / CTR / Percentage metrics
     r"\b(?:rpm|cpm|ctr|avd)\s*(?:of|is|:|=)?\s*\$?\d+(?:[.,]\d+)?%?",
@@ -16,6 +17,7 @@ PROOF_PATTERNS = [
     r"\bin\s+\d+\s+(?:days?|weeks?|months?|years?)\b",
 ]
 
+_TIMEFRAME_ONLY_RE = re.compile(r"^in\s+\d+\s+(?:days?|weeks?|months?|years?)$", re.IGNORECASE)
 PROFILE_ONLY_RE = re.compile(r"^.{1,60}(?:\(@[A-Za-z0-9_]+\)(?:\s+on\s+X)?)?\s*-\s*X\s*$", re.IGNORECASE)
 TR_CHARS_RE = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 
@@ -93,6 +95,10 @@ def analyze_topic(item: TopicItem, config: dict) -> AnalyzedTopic | None:
 
     proof_metrics = [item.metric] if is_yt_outlier and item.metric else extract_proof_metrics(combined)
     if config.get("require_proof", True) and not proof_metrics:
+        return None
+
+    # A bare timeframe ("in 6 months") is not proof of success on its own.
+    if not is_yt_outlier and proof_metrics and all(_TIMEFRAME_ONLY_RE.match(m) for m in proof_metrics):
         return None
 
     best_niche = "YT Otomasyon & Faceless Strateji"
