@@ -1,0 +1,69 @@
+{
+  "poll_interval_seconds": 300,
+  "max_items_per_cycle": 5,
+  "min_score": 4,
+  "akakce_min_discount_pct": 18,
+  "akakce_high_ticket_min_pct": 12,
+  "akakce_high_ticket_diff_tl": 1500,
+  "dh_min_topic_id": 164300000,
+  "keywords_exclude": [
+    "alinir mi",
+    "alınır mı",
+    "tavsiye",
+    "yardim",
+    "yardım",
+    "sorun",
+    "sikayet",
+    "şikayet",
+    "dolandirici",
+    "dolandırıcı",
+    "sari site",
+    "sarı site",
+    "ikinci el",
+    "2. el",
+    "ana konu",
+    "genel konu",
+    "sohbet",
+    "sponsorlu icerik",
+    "sponsorlu içerik",
+    "cek satis",
+    "çek satış",
+    "takas bolumu"
+  ],
+  "sources": {
+    "onual_web": true,
+    "akakce_six_month_low": true,
+    "akakce_price_gap": true,
+    "akakce_price_drops": true,
+    "donanimhaber_hot": true,
+    "rss_feeds": [
+      {
+        "name": "Technopat İndirim Köşesi",
+        "url": "https://www.technopat.net/sosyal/bolum/indirim-koesesi.257/index.rss",
+        "enabled": true
+      },
+      {
+        "name": "Techolay Sıcak Fırsatlar",
+        "url": "https://techolay.net/sosyal/bolum/sicak-firsatlar.186/index.rss",
+        "enabled": true
+      },
+      {
+        "name": "Techolay Oyun İndirimleri",
+        "url": "https://techolay.net/sosyal/bolum/oyun-indirimleri.261/index.rss",
+        "enabled": true
+      }
+    ],
+    "telegram_channels": [
+      {
+        "name": "İndirim Kaplanı",
+        "slug": "indirimkaplani",
+        "enabled": true
+      },
+      {
+        "name": "Onual Anlık",
+        "slug": "onual_firsat",
+        "enabled": true
+      }
+    ]
+  }
+}
