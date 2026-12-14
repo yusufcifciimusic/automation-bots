@@ -5,6 +5,10 @@ from typing import Optional
 DB_PATH = Path(__file__).parent / "seen_topics.db"
 
 
+def _connect(db_path: Path = DB_PATH) -> sqlite3.Connection:
+    return sqlite3.connect(db_path)
+
+
 def init_db(db_path: Path = DB_PATH) -> None:
     """Create the seen_topics table if it does not exist."""
     with sqlite3.connect(db_path) as conn:
