@@ -46,7 +46,8 @@ jobs:
 
       - name: Save seen_topics.db
         if: always()
-        run: python scripts/safe_push_db.py yt-niche-bot/seen_topics.db "chore(yt-niche-bot): update seen_topics.db"
+        run: |
+          python scripts/safe_push_db.py yt-niche-bot/seen_topics.db "chore(yt-niche-bot): update seen_topics.db"
 
       - name: Trigger TR Deal Bot
         if: always() && github.event.schedule != '0 18 * * 0'

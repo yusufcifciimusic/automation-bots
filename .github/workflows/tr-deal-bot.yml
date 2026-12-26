@@ -45,4 +45,5 @@ jobs:
 
       - name: Save seen_deals.db
         if: always()
-        run: python scripts/safe_push_db.py tr-deal-bot/seen_deals.db "chore(tr-deal-bot): update seen_deals.db"
+        run: |
+          python scripts/safe_push_db.py tr-deal-bot/seen_deals.db "chore(tr-deal-bot): update seen_deals.db"

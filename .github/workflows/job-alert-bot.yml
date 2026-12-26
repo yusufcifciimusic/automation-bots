@@ -47,4 +47,5 @@ jobs:
 
       - name: Save seen_jobs.db
         if: always()
-        run: python scripts/safe_push_db.py job-alert-bot/seen_jobs.db "chore(job-alert-bot): update seen_jobs.db"
+        run: |
+          python scripts/safe_push_db.py job-alert-bot/seen_jobs.db "chore(job-alert-bot): update seen_jobs.db"
