@@ -180,7 +180,7 @@ def fetch_rss(name: str, feed_url: str) -> list[JobItem]:
                     id=_make_id(name, url, title),
                     source=name,
                     title=title,
-                    company=entry.get("author") or name,
+                    company=entry.get("author") or "",
                     location="",
                     url=url,
                     description=BeautifulSoup(summary, "html.parser").get_text(" "),
@@ -337,6 +337,12 @@ def fetch_gmail_alerts(gmail_cfg: dict) -> list[JobItem]:
                 url = best_job_url or first_url
                 if not url:
                     continue
+                # Strip LinkedIn/Indeed digest alert footer lines that repeat alert search query names
+                cleaned_body = re.sub(
+                    r"(?im)^.*(?:iş uyarınız|is uyariniz|job alert for|search-results/\?keywords=).*$",
+                    " ",
+                    body_text,
+                )
                 jobs.append(
                     JobItem(
                         id=_make_id("Gmail", url, subject),
@@ -345,7 +351,7 @@ def fetch_gmail_alerts(gmail_cfg: dict) -> list[JobItem]:
                         company=from_hdr.split("<")[0].strip() or "Gmail",
                         location="",
                         url=url,
-                        description=body_text[:3000],
+                        description=cleaned_body[:1200],
                         published_at=date_hdr,
                     )
                 )

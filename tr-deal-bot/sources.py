@@ -7,6 +7,11 @@ from bs4 import BeautifulSoup
 import feedparser
 import requests
 
+try:
+    from curl_cffi import requests as cf_requests
+except ImportError:
+    cf_requests = None
+
 HEADERS = {
     "User-Agent": (
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
@@ -15,6 +20,25 @@ HEADERS = {
     "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
 }
 TIMEOUT = 15
+
+
+def _http_get(url: str) -> requests.Response:
+    """Fetch URL using Chrome TLS impersonation when available to avoid datacenter 403s."""
+    if cf_requests is not None:
+        try:
+            resp = cf_requests.get(
+                url,
+                headers=HEADERS,
+                impersonate="chrome",
+                timeout=TIMEOUT,
+            )
+            if resp.status_code < 400:
+                return resp
+        except Exception:
+            pass
+    resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
+    resp.raise_for_status()
+    return resp
 
 
 @dataclass
@@ -49,8 +73,7 @@ def fetch_onual() -> list[DealItem]:
     items: list[DealItem] = []
     seen_paths: set[str] = set()
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
-        resp.raise_for_status()
+        resp = _http_get(url)
         soup = BeautifulSoup(resp.text, "html.parser")
 
         for a in soup.select("a.hero-deal-link, a.product-card"):
@@ -148,8 +171,7 @@ def fetch_akakce_page(path: str, label: str, is_six_month_low: bool = False) -> 
     url = urljoin(base, path)
     items: list[DealItem] = []
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
-        resp.raise_for_status()
+        resp = _http_get(url)
         soup = BeautifulSoup(resp.text, "html.parser")
 
         for li in soup.find_all("li"):
@@ -220,8 +242,7 @@ def fetch_donanimhaber(min_topic_id: int = 164300000) -> list[DealItem]:
     url = f"{base}/sicak-firsatlar--f193"
     items: list[DealItem] = []
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
-        resp.raise_for_status()
+        resp = _http_get(url)
         soup = BeautifulSoup(resp.text, "html.parser")
 
         for row in soup.select(".kl-icerik-satir"):
@@ -274,8 +295,7 @@ def fetch_rss_deals(name: str, url: str) -> list[DealItem]:
     """Fetch community-verified deals from XenForo RSS feeds (Technopat, Techolay)."""
     items: list[DealItem] = []
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
-        resp.raise_for_status()
+        resp = _http_get(url)
         feed = feedparser.parse(resp.content)
         for entry in feed.entries[:20]:
             title = " ".join((entry.get("title") or "").split())
@@ -312,8 +332,7 @@ def fetch_telegram_channel(name: str, slug: str) -> list[DealItem]:
     url = f"https://t.me/s/{slug}"
     items: list[DealItem] = []
     try:
-        resp = requests.get(url, headers=HEADERS, timeout=TIMEOUT)
-        resp.raise_for_status()
+        resp = _http_get(url)
         soup = BeautifulSoup(resp.text, "html.parser")
 
         for wrap in soup.select(".tgme_widget_message_wrap")[-12:]:

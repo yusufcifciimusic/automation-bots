@@ -43,12 +43,14 @@ def matches_config(job: JobItem, config: dict) -> tuple[bool, list[str]]:
         if _contains_term(title_norm, bad):
             return False, []
 
-    # Broad single words must appear in the title to avoid false positives in descriptions.
+    # For Gmail digest emails, require the email subject/title itself to match an audio/sound keyword
+    # so unrelated jobs sharing a multi-alert digest footer are never sent.
+    is_gmail = job.source == "Gmail Alert"
     broad_terms = {"audio", "sound", "music", "composer", "foley", "sfx", "mix", "mixing"}
     matched_domain: list[str] = []
     for kw in config.get("keywords_include", []):
         kw_norm = _normalize(kw)
-        target = title_norm if kw_norm in broad_terms else full_norm
+        target = title_norm if (is_gmail or kw_norm in broad_terms) else full_norm
         if _contains_term(target, kw):
             matched_domain.append(kw)
 

@@ -2,11 +2,15 @@ name: Job Alert Bot
 
 on:
   schedule:
+    - cron: "*/20 * * * *"
     - cron: "0 18 * * 0"
   workflow_dispatch:
 
 permissions:
   contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
 
 concurrency:
   group: job-alert-bot
@@ -43,19 +47,4 @@ jobs:
 
       - name: Save seen_jobs.db
         if: always()
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add job-alert-bot/seen_jobs.db
-          if ! git diff --staged --quiet; then
-            git commit -m "chore(job-alert-bot): update seen_jobs.db"
-            pushed=0
-            for i in 1 2 3; do
-              if git pull --rebase origin main && git push; then
-                pushed=1
-                break
-              fi
-              sleep 2
-            done
-            [ "$pushed" -eq 1 ]
-          fi
+        run: python scripts/safe_push_db.py job-alert-bot/seen_jobs.db "chore(job-alert-bot): update seen_jobs.db"
