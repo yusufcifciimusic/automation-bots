@@ -25,8 +25,22 @@ def merge_sqlite(dst_path: Path, src_path: Path) -> int:
         ]
         con.execute("ATTACH DATABASE ? AS run_db", (str(src_path),))
         for tbl in tables:
+            dst_cols = {
+                r[1]: r[2] or "TEXT"
+                for r in con.execute(f"PRAGMA main.table_info({tbl})").fetchall()
+            }
+            src_cols = [
+                (r[1], r[2] or "TEXT")
+                for r in con.execute(f"PRAGMA run_db.table_info({tbl})").fetchall()
+            ]
+            for col_name, col_type in src_cols:
+                if col_name not in dst_cols:
+                    con.execute(f"ALTER TABLE {tbl} ADD COLUMN {col_name} {col_type}")
+                    dst_cols[col_name] = col_type
+
+            common_cols = ", ".join(c for c, _ in src_cols if c in dst_cols)
             before = con.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]
-            con.execute(f"INSERT OR IGNORE INTO {tbl} SELECT * FROM run_db.{tbl}")
+            con.execute(f"INSERT OR IGNORE INTO {tbl} ({common_cols}) SELECT {common_cols} FROM run_db.{tbl}")
             after = con.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0]
             added_total += max(0, after - before)
         con.commit()
