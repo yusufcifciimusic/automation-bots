@@ -1,0 +1,49 @@
+name: Freelance Audio Bot
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+    - cron: "0 18 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
+
+concurrency:
+  group: freelance-audio-bot
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+          cache-dependency-path: "freelance-audio-bot/requirements.txt"
+
+      - name: Install dependencies
+        run: pip install -r freelance-audio-bot/requirements.txt
+
+      - name: Run freelance-audio-bot
+        working-directory: freelance-audio-bot
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.FREELANCE_AUDIO_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.FREELANCE_AUDIO_CHAT_ID }}
+        run: |
+          if [ "${{ github.event.schedule }}" = "0 18 * * 0" ]; then
+            python bot.py --weekly-summary
+          else
+            python bot.py --once
+          fi
+
+      - name: Save seen_gigs.db
+        if: always()
+        run: |
+          python scripts/safe_push_db.py freelance-audio-bot/seen_gigs.db "chore(freelance-audio-bot): update seen_gigs.db"

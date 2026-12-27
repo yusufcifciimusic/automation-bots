@@ -1,0 +1,66 @@
+{
+  "poll_interval_seconds": 300,
+  "max_age_days": 7,
+  "max_items_per_cycle": 10,
+  "keywords_include": [
+    "audio",
+    "sound design",
+    "sound designer",
+    "game audio",
+    "sfx",
+    "foley",
+    "mixing",
+    "mastering",
+    "music production",
+    "music producer",
+    "composer",
+    "soundtrack",
+    "ost",
+    "podcast editing",
+    "audio editing",
+    "voice over",
+    "voiceover",
+    "wwise",
+    "fmod",
+    "jingle",
+    "ses tasarim",
+    "ses duzenleme",
+    "miksing",
+    "muzik"
+  ],
+  "keywords_exclude": [
+    "for hire",
+    "[for hire]",
+    "looking for work",
+    "available for work",
+    "offering",
+    "my portfolio",
+    "revshare only",
+    "unpaid"
+  ],
+  "sources": {
+    "freelancer_queries": [
+      "audio",
+      "sound design",
+      "mixing mastering",
+      "game audio",
+      "music producer"
+    ],
+    "itch_boards": [
+      {
+        "name": "itch.io Help Wanted (Paid)",
+        "url": "https://itch.io/board/10020/help-wanted-paid"
+      }
+    ],
+    "rss_feeds": [
+      {
+        "name": "Upwork / Freelancer / Twine / PeoplePerHour — Audio Gigs",
+        "url": "https://news.google.com/rss/search?q=(site:upwork.com/freelance-jobs+OR+site:freelancer.com/projects+OR+site:twine.net+OR+site:peopleperhour.com)+(audio+OR+%22sound+design%22+OR+mixing+OR+mastering+OR+composer+OR+%22game+audio%22)&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        "name": "Reddit (r/gameDevClassifieds / r/INAT / r/AudioPost) — Hiring",
+        "url": "https://news.google.com/rss/search?q=(site:reddit.com/r/gameDevClassifieds+OR+site:reddit.com/r/INAT+OR+site:reddit.com/r/AudioPost)+hiring+(audio+OR+sound+OR+composer+OR+music+OR+sfx+OR+mixing)&hl=en-US&gl=US&ceid=US:en"
+      }
+    ]
+  }
+}

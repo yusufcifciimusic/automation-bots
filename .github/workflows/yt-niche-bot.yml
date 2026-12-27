@@ -52,7 +52,7 @@ jobs:
       - name: Trigger TR Deal, Audio Master, and Bioeng Bots
         if: always() && github.event.schedule != '0 18 * * 0'
         run: |
-          for wf in tr-deal-bot.yml audio-master-bot.yml bioeng-job-bot.yml tr-bioeng-job-bot.yml; do
+          for wf in tr-deal-bot.yml audio-master-bot.yml bioeng-job-bot.yml tr-bioeng-job-bot.yml freelance-audio-bot.yml; do
             curl -sS -X POST \
               -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
               -H "Accept: application/vnd.github+json" \
