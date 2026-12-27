@@ -6,6 +6,14 @@
     "sound",
     "sound design",
     "game audio",
+    "sound for games",
+    "video game audio",
+    "interactive audio",
+    "game sound",
+    "sound and music computing",
+    "sound studies",
+    "audio design",
+    "audio programming",
     "music technology",
     "music production",
     "acoustics",
@@ -90,6 +98,10 @@
       {
         "name": "Mastersportal — Music Technology & Sound Design (EU)",
         "url": "https://www.mastersportal.com/search/master?kw=music+technology+sound+design"
+      },
+      {
+        "name": "Mastersportal — Game Audio & Interactive Sound (EU)",
+        "url": "https://www.mastersportal.com/search/master?kw=game+audio+interactive+sound"
       }
     ],
     "erasmus_mundus": true,
@@ -105,6 +117,10 @@
       {
         "name": "Avrupa Genel — Yeni / Başvurusu Açık Audio Master Programları",
         "url": "https://news.google.com/rss/search?q=(%22applications+open%22+OR+%22apply+now%22+OR+deadline+OR+admission+OR+new+master)+(%22sound+design%22+OR+%22music+technology%22+OR+%22audio+engineering%22+OR+%22game+audio%22+OR+acoustics)+(Europe+OR+Germany+OR+Italy+OR+Poland)&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        "name": "Game Audio & Interactive Sound Master (DE / IT / PL / EU)",
+        "url": "https://news.google.com/rss/search?q=(master+OR+MSc+OR+MA+OR+postgraduate)+(%22game+audio%22+OR+%22sound+for+games%22+OR+%22interactive+audio%22+OR+%22sound+and+music+computing%22+OR+%22sound+design%22)+(Europe+OR+Germany+OR+Italy+OR+Poland+OR+UK+OR+Netherlands)&hl=en-US&gl=US&ceid=US:en"
       }
     ]
   }
