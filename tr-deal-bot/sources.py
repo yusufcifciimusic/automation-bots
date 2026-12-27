@@ -541,10 +541,10 @@ def fetch_akakce_market_prices(title: str, known_url: str = "") -> tuple[list[st
         seen_prices: set[str] = set()
         for li in ps.select("#PL li, ul#PL li")[:8]:
             txt = " ".join(li.get_text(" ", strip=True).split())
-            pm = re.search(r"(\d[\d\.]*(?:,\d{2})?\s*TL)", txt)
+            pm = re.search(r"(\d[\d\.]*(?:\s*,\s*\d{2})?\s*TL)", txt)
             if not pm:
                 continue
-            price_str = pm.group(1)
+            price_str = re.sub(r"\s*,\s*", ",", pm.group(1))
             seller_name = ""
             for im in li.find_all("img"):
                 alt = (im.get("alt") or "").strip()
