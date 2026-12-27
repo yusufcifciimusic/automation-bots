@@ -1,0 +1,123 @@
+{
+  "poll_interval_seconds": 600,
+  "max_age_days": 14,
+  "max_items_per_cycle": 10,
+  "keywords_include": [
+    "bioengineer",
+    "bioengineering",
+    "biomedical engineer",
+    "biomedical engineering",
+    "bioprocess",
+    "bioprocessing",
+    "biotechnology",
+    "biotech",
+    "bioinformatics",
+    "medical device",
+    "medical devices",
+    "tissue engineering",
+    "biomaterials",
+    "clinical engineer",
+    "biopharma",
+    "biologics",
+    "cell therapy",
+    "gene therapy",
+    "downstream process",
+    "upstream process",
+    "bioingenieur",
+    "biomedizintechnik",
+    "biotechnologie",
+    "medizintechnik",
+    "ingegneria biomedica",
+    "biotecnologie"
+  ],
+  "keywords_location": [
+    "remote",
+    "worldwide",
+    "anywhere",
+    "hybrid",
+    "germany",
+    "deutschland",
+    "berlin",
+    "munich",
+    "munchen",
+    "frankfurt",
+    "hamburg",
+    "heidelberg",
+    "stuttgart",
+    "italy",
+    "italia",
+    "milan",
+    "milano",
+    "rome",
+    "roma",
+    "turin",
+    "bologna",
+    "europe",
+    "eu",
+    "emea",
+    "netherlands",
+    "amsterdam",
+    "leiden",
+    "switzerland",
+    "basel",
+    "zurich",
+    "france",
+    "paris",
+    "lyon",
+    "poland",
+    "warsaw",
+    "krakow",
+    "belgium",
+    "brussels",
+    "austria",
+    "vienna",
+    "spain",
+    "madrid",
+    "barcelona",
+    "denmark",
+    "copenhagen",
+    "sweden",
+    "stockholm",
+    "ireland",
+    "dublin",
+    "uk",
+    "london",
+    "cambridge",
+    "oxford"
+  ],
+  "require_location_match": true,
+  "keywords_exclude": [
+    "director of sales",
+    "account executive",
+    "recruiter",
+    "hr manager"
+  ],
+  "sources": {
+    "arbeitnow": true,
+    "remotive": true,
+    "himalayas": true,
+    "jobicy": true,
+    "eurosciencejobs": [
+      "https://www.eurosciencejobs.com/jobs/bioengineering",
+      "https://www.eurosciencejobs.com/jobs/biology"
+    ],
+    "rss_feeds": [
+      {
+        "name": "LinkedIn Jobs — Bioengineering (EU & Remote)",
+        "url": "https://news.google.com/rss/search?q=site:linkedin.com/jobs+(bioengineer+OR+%22biomedical+engineer%22+OR+bioprocess+OR+biotechnology)+(Germany+OR+Italy+OR+Europe+OR+Remote)&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        "name": "StepStone / Indeed DE — Bioingenieur & Biomedizintechnik",
+        "url": "https://news.google.com/rss/search?q=(site:stepstone.de+OR+site:indeed.com+OR+site:linkedin.com/jobs)+(Bioingenieur+OR+Biomedizintechnik+OR+Biotechnologie+OR+%22Biomedical+Engineer%22)+(Germany+OR+Deutschland)&hl=de&gl=DE&ceid=DE:de"
+      },
+      {
+        "name": "LinkedIn / Indeed IT & EU — Biomedical & Biotech Jobs",
+        "url": "https://news.google.com/rss/search?q=(site:linkedin.com/jobs+OR+site:indeed.com)+(%22ingegneria+biomedica%22+OR+%22biomedical+engineer%22+OR+bioprocess+OR+medtech)+(Italy+OR+Poland+OR+Netherlands+OR+Switzerland+OR+Europe)&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        "name": "Euraxess & Nature — Research / Biotech EU Jobs",
+        "url": "https://news.google.com/rss/search?q=(site:euraxess.ec.europa.eu+OR+site:nature.com)+(bioengineering+OR+%22biomedical+engineering%22+OR+biotechnology)+(job+OR+position+OR+researcher)+Europe&hl=en-US&gl=US&ceid=US:en"
+      }
+    ]
+  }
+}

@@ -1,0 +1,111 @@
+{
+  "poll_interval_seconds": 3600,
+  "max_items_per_cycle": 8,
+  "keywords_include": [
+    "audio",
+    "sound",
+    "sound design",
+    "game audio",
+    "music technology",
+    "music production",
+    "acoustics",
+    "electroacoustics",
+    "sonic arts",
+    "audio engineering",
+    "sound engineering",
+    "spatial audio",
+    "media technology",
+    "digital media",
+    "multimedia",
+    "computer music",
+    "dsp",
+    "signal processing"
+  ],
+  "keywords_exclude": [
+    "bachelor",
+    "phd",
+    "doctorate",
+    "high school",
+    "summer school",
+    "podcast",
+    "interview",
+    "review",
+    "headphone",
+    "speaker",
+    "spotify"
+  ],
+  "target_countries": [
+    "germany",
+    "deutschland",
+    "berlin",
+    "munich",
+    "ilmenau",
+    "weimar",
+    "stuttgart",
+    "hamburg",
+    "dresden",
+    "cologne",
+    "italy",
+    "italia",
+    "milan",
+    "milano",
+    "rome",
+    "roma",
+    "bologna",
+    "turin",
+    "torino",
+    "padua",
+    "padova",
+    "poland",
+    "polska",
+    "warsaw",
+    "krakow",
+    "wroclaw",
+    "gdansk",
+    "europe",
+    "erasmus",
+    "netherlands",
+    "austria",
+    "vienna",
+    "france",
+    "paris",
+    "spain",
+    "barcelona",
+    "sweden",
+    "denmark",
+    "finland",
+    "switzerland",
+    "belgium",
+    "portugal",
+    "ireland",
+    "uk",
+    "london"
+  ],
+  "sources": {
+    "mastersportal_queries": [
+      {
+        "name": "Mastersportal — Audio & Acoustics (EU)",
+        "url": "https://www.mastersportal.com/search/master?kw=audio+acoustics+sound"
+      },
+      {
+        "name": "Mastersportal — Music Technology & Sound Design (EU)",
+        "url": "https://www.mastersportal.com/search/master?kw=music+technology+sound+design"
+      }
+    ],
+    "erasmus_mundus": true,
+    "rss_feeds": [
+      {
+        "name": "DAAD / MyGermanUni / Mastersportal — Audio & Sound Master",
+        "url": "https://news.google.com/rss/search?q=(site:daad.de+OR+site:mygermanuniversity.com+OR+site:mastersportal.com)+(audio+OR+%22sound+design%22+OR+%22music+technology%22+OR+acoustics)+(master+OR+MSc)&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        "name": "İtalya & Polonya — Audio / Music Tech Master Başvuruları",
+        "url": "https://news.google.com/rss/search?q=(site:universitaly.it+OR+site:study.gov.pl+OR+site:mastersportal.com+OR+site:study.eu)+(Italy+OR+Poland+OR+Germany+OR+Europe)+(master+OR+MSc+OR+admission+OR+open)+(audio+OR+%22music+technology%22+OR+%22sound+design%22+OR+acoustics)&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        "name": "Avrupa Genel — Yeni / Başvurusu Açık Audio Master Programları",
+        "url": "https://news.google.com/rss/search?q=(%22applications+open%22+OR+%22apply+now%22+OR+deadline+OR+admission+OR+new+master)+(%22sound+design%22+OR+%22music+technology%22+OR+%22audio+engineering%22+OR+%22game+audio%22+OR+acoustics)+(Europe+OR+Germany+OR+Italy+OR+Poland)&hl=en-US&gl=US&ceid=US:en"
+      }
+    ]
+  }
+}

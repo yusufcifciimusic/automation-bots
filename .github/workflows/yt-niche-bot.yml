@@ -49,11 +49,13 @@ jobs:
         run: |
           python scripts/safe_push_db.py yt-niche-bot/seen_topics.db "chore(yt-niche-bot): update seen_topics.db"
 
-      - name: Trigger TR Deal Bot
+      - name: Trigger TR Deal, Audio Master, and Bioeng Bots
         if: always() && github.event.schedule != '0 18 * * 0'
         run: |
-          curl -sS -X POST \
-            -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
-            -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${{ github.repository }}/actions/workflows/tr-deal-bot.yml/dispatches" \
-            -d '{"ref":"main"}'
+          for wf in tr-deal-bot.yml audio-master-bot.yml bioeng-job-bot.yml; do
+            curl -sS -X POST \
+              -H "Authorization: Bearer ${{ secrets.GITHUB_TOKEN }}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/workflows/${wf}/dispatches" \
+              -d '{"ref":"main"}'
+          done
