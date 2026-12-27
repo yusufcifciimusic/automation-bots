@@ -1,0 +1,80 @@
+{
+  "poll_interval_seconds": 600,
+  "max_age_days": 14,
+  "max_items_per_cycle": 10,
+  "keywords_include": [
+    "biyomuhendis",
+    "biyomuhendislik",
+    "biyomedikal",
+    "biyomedikal muhendisi",
+    "biyoteknoloji",
+    "biyofarma",
+    "biotech",
+    "bioengineer",
+    "bioengineering",
+    "biomedical engineer",
+    "biomedical",
+    "bioprocess",
+    "bioinformatics",
+    "biyoinformatik",
+    "tibbi cihaz",
+    "medikal cihaz",
+    "medical device",
+    "klinik muhendis",
+    "biyomalzeme",
+    "doku muhendisligi",
+    "hucre terapisi",
+    "genetik",
+    "kromatografi",
+    "mikrobiyoloji",
+    "ilac ar-ge",
+    "kalite kontrol",
+    "kalite guvence",
+    "validasyon",
+    "klinik arastirma"
+  ],
+  "keywords_exclude": [
+    "taban puan",
+    "siralama",
+    "tercih donemi",
+    "bolum tanitim",
+    "yerinde tanidi",
+    "mezuniyet toreni",
+    "burslari artirildi",
+    "yks",
+    "tyt",
+    "ayt",
+    "muhasebe",
+    "finans uzmani",
+    "satin alma",
+    "insan kaynaklari",
+    "sekreter",
+    "sofor",
+    "temizlik",
+    "guvenlik gorevlisi"
+  ],
+  "sources": {
+    "rss_feeds": [
+      {
+        "name": "LinkedIn Jobs TR — Biyomühendislik & Biyomedikal",
+        "url": "https://news.google.com/rss/search?q=site:linkedin.com/jobs+(biyom%C3%BChendis+OR+%22biyomedikal+m%C3%BChendisi%22+OR+%22biomedical+engineer%22+OR+biyoteknoloji+OR+bioengineer)+(Turkey+OR+T%C3%BCrkiye+OR+Istanbul+OR+Ankara+OR+Izmir)&hl=tr&gl=TR&ceid=TR:tr"
+      },
+      {
+        "name": "Kariyer.net / Youthall / Secretcv / Eleman — Biyomühendislik",
+        "url": "https://news.google.com/rss/search?q=(site:kariyer.net+OR+site:youthall.com+OR+site:secretcv.com+OR+site:eleman.net)+(biyom%C3%BChendis+OR+%22biyomedikal+m%C3%BChendisi%22+OR+biyoteknoloji+OR+%22t%C4%B1bbi+cihaz%22+OR+biyofarma)&hl=tr&gl=TR&ceid=TR:tr"
+      },
+      {
+        "name": "LinkedIn Paylaşımları TR — Biyomühendislik & Staj / İş",
+        "url": "https://news.google.com/rss/search?q=site:linkedin.com/posts+(ar%C4%B1yoruz+OR+aran%C4%B1yor+OR+ekibimize+OR+stajyer+OR+hiring)+(biyom%C3%BChendis+OR+biyomedikal+OR+biyoteknoloji+OR+%22t%C4%B1bbi+cihaz%22+OR+bioengineer)&hl=tr&gl=TR&ceid=TR:tr"
+      },
+      {
+        "name": "Türkiye Biyomühendislik & Medikal İş / Kamu Duyuruları",
+        "url": "https://news.google.com/rss/search?q=(biyom%C3%BChendis+OR+%22biyomedikal+m%C3%BChendisi%22+OR+%22t%C4%B1bbi+cihaz%22+OR+biyoteknoloji)+(%22i%C5%9F+ilan%C4%B1%22+OR+staj+OR+%22s%C3%B6zle%C5%9Fmeli+personel%22+OR+%22personel+alacak%22+OR+%22m%C3%BChendis+al%C4%B1m%C4%B1%22)&hl=tr&gl=TR&ceid=TR:tr"
+      },
+      {
+        "name": "TÜBİTAK / Teknopark / Kariyer Kapısı — AR-GE & Biyoteknoloji",
+        "url": "https://news.google.com/rss/search?q=(site:tubitak.gov.tr+OR+site:kariyerkapisi.cbiko.gov.tr)+(biyom%C3%BChendis+OR+biyomedikal+OR+biyoteknoloji)+(%22i%C5%9F+ilan%C4%B1%22+OR+personel+OR+bursiyer+OR+staj+OR+uzman)&hl=tr&gl=TR&ceid=TR:tr"
+      }
+    ]
+  }
+}
