@@ -83,7 +83,29 @@
     "uk",
     "london",
     "cambridge",
-    "oxford"
+    "oxford",
+    "uae",
+    "united arab emirates",
+    "dubai",
+    "abu dhabi",
+    "sharjah",
+    "saudi arabia",
+    "ksa",
+    "riyadh",
+    "jeddah",
+    "neom",
+    "kaust",
+    "thuwal",
+    "dhahran",
+    "qatar",
+    "doha",
+    "kuwait",
+    "bahrain",
+    "oman",
+    "muscat",
+    "gcc",
+    "middle east",
+    "mena"
   ],
   "require_location_match": true,
   "keywords_exclude": [
@@ -117,6 +139,10 @@
       {
         "name": "Euraxess & Nature — Research / Biotech EU Jobs",
         "url": "https://news.google.com/rss/search?q=(site:euraxess.ec.europa.eu+OR+site:nature.com)+(bioengineering+OR+%22biomedical+engineering%22+OR+biotechnology)+(job+OR+position+OR+researcher)+Europe&hl=en-US&gl=US&ceid=US:en"
+      },
+      {
+        "name": "UAE / Saudi / Qatar / GCC — Bioengineering & Biomedical Jobs",
+        "url": "https://news.google.com/rss/search?q=(site:linkedin.com/jobs+OR+site:bayt.com+OR+site:gulftalent.com+OR+site:indeed.com)+(bioengineer+OR+%22biomedical+engineer%22+OR+%22biomedical+engineering%22+OR+bioprocess+OR+biotechnology+OR+%22medical+device%22)+(UAE+OR+Dubai+OR+%22Abu+Dhabi%22+OR+%22Saudi+Arabia%22+OR+Riyadh+OR+Qatar+OR+Doha+OR+Kuwait+OR+Bahrain+OR+Oman)&hl=en-US&gl=US&ceid=US:en"
       }
     ]
   }

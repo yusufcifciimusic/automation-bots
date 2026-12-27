@@ -39,7 +39,7 @@ def send_telegram_message(token: str, chat_id: str, text: str) -> bool:
 def format_job_message(job: BioJobItem, matched_tags: list[str]) -> str:
     title = html.escape(job.title)
     company = html.escape(job.company or "Belirtilmemiş")
-    location = html.escape(job.location or "Avrupa / Remote")
+    location = html.escape(job.location or "Avrupa / Körfez / Remote")
     source = html.escape(job.source)
     tags = html.escape(", ".join(dict.fromkeys(matched_tags))[:120])
     url = html.escape(job.url)
