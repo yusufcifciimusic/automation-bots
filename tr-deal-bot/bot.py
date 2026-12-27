@@ -11,8 +11,13 @@ from dotenv import load_dotenv
 
 from analyzer import ScoredDeal, evaluate_deal
 import db
-from notifier import fetch_latest_group_or_chat, format_deal_message, send_telegram_message
-from sources import collect_all_deals
+from notifier import (
+    fetch_latest_group_or_chat,
+    format_deal_message,
+    send_telegram_message,
+    send_telegram_photo,
+)
+from sources import collect_all_deals, fetch_akakce_market_prices
 
 BASE_DIR = Path(__file__).parent
 CONFIG_PATH = BASE_DIR / "config.json"
@@ -74,6 +79,10 @@ def run_cycle(
                 old.category,
                 old.item.title,
                 old.item.url,
+                old.item.image_url,
+                old.item.price_text,
+                old.item.prev_price_text,
+                old.item.discount_pct,
             )
     else:
         selected = candidates[:max_items]
@@ -85,13 +94,24 @@ def run_cycle(
         if dry_run:
             print(
                 f"[DRY-RUN] #{rank} Skor:{deal.score} | {deal.category} | {it.source} | "
-                f"{it.price_text or '-'} ({it.badge or f'%{it.discount_pct}'}) | {it.title[:85]} -> {it.url[:65]}"
+                f"{it.price_text or '-'} (prev:{it.prev_price_text or '-'}) | img={'Y' if it.image_url else 'N'} | {it.title[:75]}"
             )
             sent_count += 1
         else:
             msg = format_deal_message(deal)
-            if send_telegram_message(token, chat_id, msg):
-                db.mark_seen(it.id, deal.fingerprint, it.source, deal.category, it.title, it.url)
+            if send_telegram_photo(token, chat_id, it.image_url, msg):
+                db.mark_seen(
+                    it.id,
+                    deal.fingerprint,
+                    it.source,
+                    deal.category,
+                    it.title,
+                    it.url,
+                    it.image_url,
+                    it.price_text,
+                    it.prev_price_text,
+                    it.discount_pct,
+                )
                 sent_count += 1
                 time.sleep(0.6)
             else:
@@ -105,15 +125,17 @@ def run_cycle(
 
 
 def send_weekly_summary(token: str, chat_id: str, days: int = 7) -> int:
-    """Send a weekly summary of hot deals recorded in the last N days."""
+    """Send a visual weekly summary with photos, deal/previous prices, and live multi-store prices."""
     with db._connect() as conn:
         rows = conn.execute(
             """
-            SELECT category, source, title, url, created_at
+            SELECT category, source, title, url, COALESCE(image_url, ''),
+                   COALESCE(price_text, ''), COALESCE(prev_price_text, ''),
+                   COALESCE(discount_pct, 0), created_at
             FROM seen_deals
             WHERE created_at >= datetime('now', ?)
-            ORDER BY created_at DESC
-            LIMIT 40
+            ORDER BY COALESCE(discount_pct, 0) DESC, created_at DESC
+            LIMIT 15
             """,
             (f"-{days} days",),
         ).fetchall()
@@ -121,29 +143,44 @@ def send_weekly_summary(token: str, chat_id: str, days: int = 7) -> int:
     if not rows:
         return 0 if send_telegram_message(token, chat_id, "📊 <b>Haftalık Fırsat Özeti</b>\nSon 7 günde yeni fırsat bulunamadı.") else 1
 
-    lines = [f"📊 <b>Son {days} Günlük Haftalık Fırsat Özeti ({len(rows)} fırsat)</b>\n"]
-    for cat, source, title, url, created_at in rows:
-        date_str = (created_at or "")[:10]
-        lines.append(
-            f"• <b>{html.escape(cat or 'Fırsat')}</b> ({date_str})\n"
-            f"  {html.escape((title or '')[:90])} — <i>{html.escape(source or '')}</i>\n"
-            f"  🔗 <a href=\"{html.escape(url or '')}\">Fırsata Git</a>"
-        )
-
     failed = 0
-    chunk = ""
-    for line in lines:
-        if len(chunk) + len(line) + 1 > 3800:
-            if chunk:
-                if not send_telegram_message(token, chat_id, chunk):
-                    failed += 1
-                time.sleep(0.5)
-            chunk = line
+    if not send_telegram_message(
+        token,
+        chat_id,
+        f"📊 <b>Haftalık Sıcak Fırsatlar Özeti (Son {days} Günün En İyi {len(rows)} Ürünü)</b>\n"
+        f"<i>Görseller, fırsat/önceki fiyatlar ve diğer sitelerdeki güncel fiyat karşılaştırmaları aşağıdadır:</i>",
+    ):
+        failed += 1
+
+    for idx, (cat, source, title, url, img_url, price_txt, prev_txt, pct, created_at) in enumerate(rows, 1):
+        offers, fallback_img = fetch_akakce_market_prices(title or "", url or "")
+        photo = img_url or fallback_img
+        date_str = (created_at or "")[:10]
+
+        cap_lines = [
+            f"🔥 <b>#{idx} | {html.escape(cat or 'Fırsat')}</b> ({date_str})",
+            f"📦 <b>{html.escape((title or '')[:140])}</b>",
+        ]
+        if price_txt or prev_txt or pct:
+            p_str = f"<b>{html.escape(price_txt or 'Belirtilmedi')}</b>"
+            if prev_txt:
+                p_str += f" (Önceki/Ort: <s>{html.escape(prev_txt)}</s>)"
+            if pct:
+                p_str += f" • <b>%{pct} indirim</b>"
+            cap_lines.append(f"💰 <b>Fırsat Fiyatı:</b> {p_str}")
+
+        if offers:
+            cap_lines.append(f"🏪 <b>Diğer Sitelerde Güncel:</b> {html.escape(' | '.join(offers))}")
         else:
-            chunk = f"{chunk}\n{line}" if chunk else line
-    if chunk:
-        if not send_telegram_message(token, chat_id, chunk):
+            cap_lines.append("🏪 <b>Diğer Sitelerde Güncel:</b> Güncel piyasa verisi linkte")
+
+        cap_lines.append(f"📍 {html.escape(source or '')} • 🔗 <a href=\"{html.escape(url or '')}\">Fırsata Git</a>")
+        caption = "\n".join(cap_lines)
+
+        if not send_telegram_photo(token, chat_id, photo, caption):
             failed += 1
+        time.sleep(0.8)
+
     return failed
 
 

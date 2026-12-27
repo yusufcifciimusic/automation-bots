@@ -19,10 +19,25 @@ def init_db() -> None:
                 category TEXT,
                 title TEXT,
                 url TEXT,
+                image_url TEXT,
+                price_text TEXT,
+                prev_price_text TEXT,
+                discount_pct INTEGER DEFAULT 0,
                 created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             )
             """
         )
+        existing_cols = {
+            row[1] for row in conn.execute("PRAGMA table_info(seen_deals)").fetchall()
+        }
+        for col, col_type in [
+            ("image_url", "TEXT"),
+            ("price_text", "TEXT"),
+            ("prev_price_text", "TEXT"),
+            ("discount_pct", "INTEGER DEFAULT 0"),
+        ]:
+            if col not in existing_cols:
+                conn.execute(f"ALTER TABLE seen_deals ADD COLUMN {col} {col_type}")
         conn.execute(
             "CREATE INDEX IF NOT EXISTS idx_seen_deals_fp ON seen_deals(fingerprint)"
         )
@@ -57,14 +72,32 @@ def mark_seen(
     category: str,
     title: str,
     url: str,
+    image_url: str = "",
+    price_text: str = "",
+    prev_price_text: str = "",
+    discount_pct: int = 0,
 ) -> None:
     with _connect() as conn:
         conn.execute(
             """
-            INSERT OR IGNORE INTO seen_deals (id, fingerprint, source, category, title, url)
-            VALUES (?, ?, ?, ?, ?, ?)
+            INSERT OR IGNORE INTO seen_deals (
+                id, fingerprint, source, category, title, url,
+                image_url, price_text, prev_price_text, discount_pct
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """,
-            (deal_id, fingerprint, source, category, title, url),
+            (
+                deal_id,
+                fingerprint,
+                source,
+                category,
+                title,
+                url,
+                image_url,
+                price_text,
+                prev_price_text,
+                discount_pct,
+            ),
         )
         conn.commit()
 

@@ -48,6 +48,8 @@ class DealItem:
     title: str
     url: str
     price_text: str = ""
+    prev_price_text: str = ""
+    image_url: str = ""
     discount_pct: int = 0
     price_diff_tl: int = 0
     seller_count: int = 0
@@ -65,6 +67,32 @@ def _make_id(source_group: str, canonical_key: str) -> str:
 def _parse_int_tr(val: str) -> int:
     digits = re.sub(r"[^\d]", "", val or "")
     return int(digits) if digits else 0
+
+
+def _estimate_prev_price(price_text: str, discount_pct: int, diff_tl: int = 0) -> str:
+    """Calculate previous/average price from price_text + discount_pct or diff_tl."""
+    m = re.search(r"(\d[\d\.]*)", price_text or "")
+    if not m:
+        return ""
+    cur_val = _parse_int_tr(m.group(1))
+    if cur_val <= 0:
+        return ""
+    if diff_tl > 0:
+        prev_val = cur_val + diff_tl
+        return f"{prev_val:,} TL".replace(",", ".")
+    if 5 <= discount_pct < 95:
+        prev_val = round(cur_val / (1.0 - discount_pct / 100.0))
+        return f"~{prev_val:,} TL".replace(",", ".")
+    return ""
+
+
+def _normalize_img_url(src: str, base_url: str) -> str:
+    src = (src or "").strip()
+    if not src or src.startswith("data:"):
+        return ""
+    if src.startswith("//"):
+        return "https:" + src
+    return urljoin(base_url, src)
 
 
 def fetch_onual() -> list[DealItem]:
@@ -146,6 +174,13 @@ def fetch_onual() -> list[DealItem]:
             if "hero-deal-link" in (a.get("class") or []):
                 boost += 2
 
+            img_el = a.select_one("img")
+            img_url = _normalize_img_url(
+                (img_el.get("data-src") or img_el.get("src") or "") if img_el else "",
+                url,
+            )
+            prev_price = _estimate_prev_price(price_text, pct)
+
             seen_paths.add(base_url)
             items.append(
                 DealItem(
@@ -154,6 +189,8 @@ def fetch_onual() -> list[DealItem]:
                     title=title,
                     url=full_url,
                     price_text=price_text,
+                    prev_price_text=prev_price,
+                    image_url=img_url,
                     discount_pct=pct,
                     coupon=coupon,
                     badge=" • ".join(badges),
@@ -216,6 +253,15 @@ def fetch_akakce_page(path: str, label: str, is_six_month_low: bool = False) -> 
             if diff_tl >= 500:
                 badges.append(f"En Yakın Satıcıdan {diff_tl:,} TL Ucuz".replace(",", "."))
 
+            img_el = li.find("img")
+            img_url = _normalize_img_url(
+                (img_el.get("data-src") or img_el.get("src") or "") if img_el else "",
+                base,
+            )
+            if "cdn.akakce.com/x/" in img_url:
+                img_url = img_url.replace("/x/", "/z/")
+            prev_price = _estimate_prev_price(price_text, pct, diff_tl=diff_tl)
+
             canonical = urlparse(full_url).path
             items.append(
                 DealItem(
@@ -224,6 +270,8 @@ def fetch_akakce_page(path: str, label: str, is_six_month_low: bool = False) -> 
                     title=title,
                     url=full_url,
                     price_text=price_text,
+                    prev_price_text=prev_price,
+                    image_url=img_url,
                     discount_pct=pct,
                     price_diff_tl=diff_tl,
                     seller_count=sellers,
@@ -378,6 +426,13 @@ def fetch_telegram_channel(name: str, slug: str) -> list[DealItem]:
             pct_m = re.search(r"%\s*(\d+)", full_text)
             coup_m = re.search(r"(?:kupon|kod|kodu)\s*[:\-]?\s*([A-Z0-9]{4,20})", full_text, flags=re.I)
 
+            ph = wrap.select_one(".tgme_widget_message_photo_wrap")
+            img_url = ""
+            if ph and ph.get("style"):
+                m_img = re.search(r"url\(['\"]?(https?://[^'\")]+)['\"]?\)", ph["style"])
+                if m_img:
+                    img_url = m_img.group(1)
+
             badge = "Anlık Stok / Sıcak Fırsat" if "hızlı tükenir" in full_text.lower() else ""
             items.append(
                 DealItem(
@@ -386,6 +441,11 @@ def fetch_telegram_channel(name: str, slug: str) -> list[DealItem]:
                     title=title[:160],
                     url=ext_links[0],
                     price_text=price_m.group(1).strip() if price_m else "",
+                    prev_price_text=_estimate_prev_price(
+                        price_m.group(1).strip() if price_m else "",
+                        int(pct_m.group(1)) if pct_m else 0,
+                    ),
+                    image_url=img_url,
                     discount_pct=int(pct_m.group(1)) if pct_m else 0,
                     coupon=coup_m.group(1).upper() if coup_m else "",
                     badge=badge,
@@ -443,3 +503,64 @@ def collect_all_deals(config: dict) -> list[DealItem]:
             all_items.extend(fetch_telegram_channel(ch["name"], ch["slug"]))
 
     return all_items
+
+
+def fetch_akakce_market_prices(title: str, known_url: str = "") -> tuple[list[str], str]:
+    """Fetch live prices across Turkish e-commerce stores + fallback image from Akakce."""
+    prod_url = known_url if "akakce.com/" in (known_url or "") and ".html" in known_url else ""
+    fallback_img = ""
+    try:
+        if not prod_url:
+            clean_q = " ".join(re.findall(r"[A-Za-z0-9çğıöşüÇĞİÖŞÜ]+", title)[:6])
+            if len(clean_q) < 4:
+                return [], ""
+            sr = _http_get(f"https://www.akakce.com/arama/?q={requests.utils.quote(clean_q)}")
+            ss = BeautifulSoup(sr.text, "html.parser")
+            for li in ss.find_all("li"):
+                txt = " ".join(li.get_text(" ", strip=True).split())
+                if "TL" not in txt or len(txt) > 260:
+                    continue
+                a = li.find("a", href=True)
+                if a and ".html" in a["href"]:
+                    prod_url = urljoin("https://www.akakce.com", a["href"])
+                    img = li.find("img")
+                    if img:
+                        fallback_img = _normalize_img_url(img.get("data-src") or img.get("src") or "", "https://www.akakce.com")
+                    break
+        if not prod_url:
+            return [], fallback_img
+
+        pr = _http_get(prod_url)
+        ps = BeautifulSoup(pr.text, "html.parser")
+        if not fallback_img:
+            og = ps.find("meta", property="og:image")
+            if og and og.get("content"):
+                fallback_img = og["content"].strip()
+
+        offers: list[str] = []
+        seen_prices: set[str] = set()
+        for li in ps.select("#PL li, ul#PL li")[:8]:
+            txt = " ".join(li.get_text(" ", strip=True).split())
+            pm = re.search(r"(\d[\d\.]*(?:,\d{2})?\s*TL)", txt)
+            if not pm:
+                continue
+            price_str = pm.group(1)
+            seller_name = ""
+            for im in li.find_all("img"):
+                alt = (im.get("alt") or "").strip()
+                if alt and len(alt) >= 2 and "akakce" not in alt.lower():
+                    seller_name = alt
+                    break
+            if not seller_name:
+                sp = li.select_one("span.v_v8, span[class*='v_']")
+                if sp:
+                    seller_name = sp.get_text(" ", strip=True)
+            label = f"{seller_name}: {price_str}" if seller_name else price_str
+            if label not in seen_prices:
+                seen_prices.add(label)
+                offers.append(label)
+            if len(offers) >= 4:
+                break
+        return offers, fallback_img
+    except Exception:
+        return [], fallback_img
